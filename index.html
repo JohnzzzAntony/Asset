@@ -819,8 +819,8 @@
     <div class="ai-scan-header">
       <div class="ai-badge" style="background:linear-gradient(135deg,#4285f4,#34a853)">🔍</div>
       <div style="flex:1;min-width:0">
-        <h3>AI Asset Scanner <span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:6px">powered by NVIDIA Llama Vision</span></h3>
-        <div class="ai-sub" id="aiOnlineStatus">Scan a device box, label or screen — Llama Vision extracts details automatically</div>
+        <h3>AI Asset Scanner <span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:6px">powered by Gemini Vision</span></h3>
+        <div class="ai-sub" id="aiOnlineStatus">Scan a device box, label or screen — Gemini Vision extracts details automatically</div>
       </div>
       <button class="modal-close" onclick="closeAIScan()">✕</button>
     </div>
@@ -829,15 +829,15 @@
 
     <div class="ai-scan-body" id="aiScanBody">
       <!-- API Key setup (shown when no key saved) -->
-      <div id="aiKeySetup" style="display:none;padding:16px 20px;background:rgba(118,185,0,.06);border-bottom:1px solid rgba(118,185,0,.2)">
-        <div style="font-size:12px;font-weight:600;color:#76b900;margin-bottom:8px">🔑 NVIDIA API Key Required</div>
+      <div id="aiKeySetup" style="display:none;padding:16px 20px;background:rgba(66,133,244,.06);border-bottom:1px solid rgba(66,133,244,.2)">
+        <div style="font-size:12px;font-weight:600;color:#4285f4;margin-bottom:8px">🔑 Gemini API Key Required (free)</div>
         <div style="font-size:11px;color:var(--text3);margin-bottom:10px">
-          Enter your NVIDIA API key for Llama Vision access
+          Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#4285f4">aistudio.google.com/apikey</a> — no credit card needed
         </div>
         <div style="display:flex;gap:8px">
-          <input type="password" id="nvidiaKeyInput" placeholder="nvapi-..." autocomplete="off"
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off"
             style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--white);font-size:13px;outline:none">
-          <button class="btn btn-primary" onclick="saveNvidiaKey()" style="font-size:13px;white-space:nowrap">Save Key</button>
+          <button class="btn btn-primary" onclick="saveGeminiKey()" style="font-size:13px;white-space:nowrap">Save Key</button>
           <button class="btn btn-ghost" onclick="skipKeySetup()" style="font-size:12px">Skip</button>
         </div>
       </div>
@@ -3608,15 +3608,15 @@ window.addEventListener('offline', () => { isOnline = false; checkOnlineStatus()
 // =================== AI ASSET SCANNER (Gemini Vision) ===================
 
 // ── Gemini API key management ─────────────────────────────────────────────
-const NVIDIA_KEY_STORE = 'itam_nvidia_key';
-const NVIDIA_MODEL     = 'meta/llama-3.2-11b-vision-instruct';
-const NVIDIA_ENDPOINT  = 'https://integrate.api.nvidia.com/v1/chat/completions';
+const GEMINI_KEY_STORE = 'itam_gemini_key';
+const GEMINI_MODEL     = 'gemini-1.5-flash';
+const GEMINI_ENDPOINT  = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
-function getNvidiaKey() { return localStorage.getItem(NVIDIA_KEY_STORE) || ''; }
-function saveNvidiaKey() {
-  const k = (document.getElementById('nvidiaKeyInput')?.value || '').trim();
+function getGeminiKey() { return localStorage.getItem(GEMINI_KEY_STORE) || ''; }
+function saveGeminiKey() {
+  const k = (document.getElementById('geminiKeyInput')?.value || '').trim();
   if (!k) { showToast('Please enter a key', 'error'); return; }
-  localStorage.setItem(NVIDIA_KEY_STORE, k);
+  localStorage.setItem(GEMINI_KEY_STORE, k);
   document.getElementById('aiKeySetup').style.display = 'none';
   showToast('API key saved ✓', 'success');
   if (aiImages.length) runGeminiAnalysis();
@@ -3698,7 +3698,7 @@ function openAIScanModal() {
   resetAIScan();
   checkOnlineStatus();
   const keySetup = document.getElementById('aiKeySetup');
-  if (keySetup) keySetup.style.display = (isOnline && !getNvidiaKey()) ? '' : 'none';
+  if (keySetup) keySetup.style.display = (isOnline && !getGeminiKey()) ? '' : 'none';
   document.getElementById('aiScanOverlay').classList.add('open');
 
   const sel = document.getElementById('aiEntity');
@@ -3812,7 +3812,7 @@ async function handleAIFiles(files) {
     prevWrap.style.display = '';
   }
 
-  const key = getNvidiaKey();
+  const key = getGeminiKey();
   if (isOnline && key) {
     await runGeminiAnalysis();
   } else if (isOnline && !key) {
@@ -3822,7 +3822,7 @@ async function handleAIFiles(files) {
     if (btnManual) btnManual.style.display = 'inline-flex';
     // Show results panel with empty manual fields
     showManualEntry();
-    if (statusEl) statusEl.textContent = '🔑 Add NVIDIA API key above to enable OCR extraction — or fill manually';
+    if (statusEl) statusEl.textContent = '🔑 Add a Gemini API key above to enable AI extraction — or fill manually';
   } else {
     showManualEntry();
   }
@@ -3908,7 +3908,7 @@ function renderAIThumbs() {
 
 function switchAIImage(idx) {
   aiActiveIdx = idx; renderAIThumbs();
-  if (isOnline && getNvidiaKey()) runGeminiAnalysis();
+  if (isOnline && getGeminiKey()) runGeminiAnalysis();
 }
 
 function removeAIImg(idx) {
@@ -3916,16 +3916,21 @@ function removeAIImg(idx) {
   if (aiActiveIdx >= aiImages.length) aiActiveIdx = Math.max(0, aiImages.length - 1);
   if (!aiImages.length) { resetAIScan(); return; }
   renderAIThumbs();
-  if (isOnline && getNvidiaKey()) runGeminiAnalysis();
+  if (isOnline && getGeminiKey()) runGeminiAnalysis();
 }
 
-// ── NVIDIA Nemotron OCR Analysis ────────────────────────────────────────────────
+// ── Gemini Vision Analysis ────────────────────────────────────────────────
 async function runGeminiAnalysis() {
   if (!aiImages.length) return;
   const cur = aiImages[aiActiveIdx];
   if (!cur) return;
 
-  await runGeminiAnalysis();
+  const key = getGeminiKey();
+  if (!key) {
+    const ks = document.getElementById('aiKeySetup');
+    if (ks) ks.style.display = '';
+    return;
+  }
 
   // UI: show spinner
   const thinkingEl = document.getElementById('aiThinking');
@@ -3952,6 +3957,21 @@ async function runGeminiAnalysis() {
   }, 1000);
 
   try {
+    // Use active image first, up to 2 additional
+    const toSend = [cur, ...aiImages.filter((_,i) => i !== aiActiveIdx)].slice(0, 2);
+
+    // Validate base64 strings — guard against empty/corrupted
+    const validParts = toSend
+      .filter(img => img.base64 && img.base64.length > 100)
+      .map(img => ({
+        inline_data: {
+          mime_type: img.mediaType || 'image/jpeg',
+          data: img.base64
+        }
+      }));
+
+    if (!validParts.length) throw new Error('Image data is empty — please try selecting the image again');
+
     const prompt = `You are an expert IT asset scanner for Maylaa International Trading LLC.
 
 Look at this image carefully. It may be a product box, device label, sticker, About/Settings screen, or IMEI screen for any IT hardware (laptop, desktop, mobile, printer, router, POS terminal, etc).
@@ -3987,6 +4007,137 @@ Respond with ONLY a raw JSON object (no markdown, no code fences, no explanation
   "notes": "",
   "confidence": "high|medium|low",
   "extra_fields": []
+}
+
+Rules:
+- Fill fields ONLY with text clearly visible in the image
+- Leave field as "" if not visible — do NOT guess
+- For extra_fields: add objects like {"label":"Field Name","value":"value"} for any additional visible data
+- confidence: "high" if most key fields found, "medium" if some, "low" if very little text visible
+- Return ONLY the JSON object, nothing else`;
+
+    const requestBody = {
+      contents: [{
+        parts: [
+          ...validParts,
+          { text: prompt }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 2000,
+        topP: 0.8
+      },
+      safetySettings: [
+        { category: 'HARM_CATEGORY_HARASSMENT',        threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH',       threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+      ]
+    };
+
+    // Gemini REST API — supports browser fetch with CORS when served over HTTP
+    const url = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(key)}`;
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+    } catch(networkErr) {
+      clearInterval(iv);
+      if (!navigator.onLine) {
+        isOnline = false;
+        if (thinkingEl) thinkingEl.style.display = 'none';
+        showManualEntry();
+        showToast('No internet — switched to manual mode', 'error');
+        return;
+      }
+      throw new Error('Network error — check your connection or serve the file over HTTP. Detail: ' + networkErr.message);
+    }
+
+    clearInterval(iv);
+
+    if (!resp.ok) {
+      let errMsg = `Gemini error ${resp.status}`;
+      try {
+        const errData = await resp.json();
+        errMsg = errData?.error?.message || errMsg;
+        // Specific error handling
+        if (resp.status === 400 && errMsg.toLowerCase().includes('api key')) {
+          localStorage.removeItem(GEMINI_KEY_STORE);
+          const ks = document.getElementById('aiKeySetup');
+          if (ks) ks.style.display = '';
+          throw new Error('Invalid API key — please enter a valid key from aistudio.google.com/apikey');
+        }
+        if (resp.status === 403) throw new Error('API key does not have Gemini access — check your key at aistudio.google.com');
+        if (resp.status === 429) throw new Error('Rate limit reached — wait 30 seconds and try again');
+        if (resp.status === 413 || errMsg.toLowerCase().includes('too large')) {
+          throw new Error('Image too large — please use a smaller image (under 4MB)');
+        }
+      } catch(e) {
+        if (e.message !== errMsg) throw e;
+      }
+      throw new Error(errMsg);
+    }
+
+    const data = await resp.json();
+
+    // Navigate response structure safely
+    const candidate = data?.candidates?.[0];
+    if (!candidate) {
+      // Check for prompt feedback (safety block)
+      const feedback = data?.promptFeedback?.blockReason;
+      if (feedback) throw new Error(`Blocked by safety filter: ${feedback}`);
+      throw new Error('No response from Gemini — try a different image');
+    }
+
+    const rawText = candidate?.content?.parts?.find(p => p.text)?.text || '';
+    if (!rawText || rawText.trim().length < 5) {
+      throw new Error('Gemini returned an empty response — image may be unreadable');
+    }
+
+    // Parse JSON — strip markdown fences if present
+    let parsed;
+    const clean = rawText
+      .replace(/^[\s\S]*?(\{)/m, '$1')   // strip anything before first {
+      .replace(/\}[\s\S]*$/, '}')          // strip anything after last }
+      .trim();
+
+    try {
+      parsed = JSON.parse(clean);
+    } catch {
+      // Try relaxed parse — find the JSON block
+      const match = rawText.match(/\{[\s\S]*?\}/);
+      if (match) {
+        try { parsed = JSON.parse(match[0]); }
+        catch { throw new Error('Could not read AI response — try a sharper, better-lit image'); }
+      } else {
+        throw new Error('AI response was not structured — try a clearer image');
+      }
+    }
+
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid response format — please try again');
+    }
+
+    aiExtracted = parsed;
+    aiExtraData = Array.isArray(parsed.extra_fields) ? parsed.extra_fields : [];
+    renderAIResults(parsed);
+
+  } catch (err) {
+    clearInterval(iv);
+    if (thinkingEl) thinkingEl.style.display = 'none';
+    const msg = err.message || 'Scan failed';
+    const statusEl = document.getElementById('aiScanStatus');
+    if (statusEl) statusEl.textContent = '⚠ ' + msg;
+    const btnReset  = document.getElementById('aiBtnReset');
+    const btnManual = document.getElementById('aiBtnManual');
+    if (btnReset)  btnReset.style.display  = 'inline-flex';
+    if (btnManual) btnManual.style.display = 'inline-flex';
+    console.error('[AI Scan]', err);
+  }
 }
 
 Rules:
@@ -4305,8 +4456,8 @@ setTimeout(() => {
   updateSegmentBadges();
 }, 300);
 
-// Set provided NVIDIA API key
-localStorage.setItem('itam_nvidia_key', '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');
+// Set provided Gemini API key
+localStorage.setItem('itam_gemini_key', 'AIzaSyAZmgmQtP_5mPx4nson4vftnlqTyfA9lIU');
 
 </script>
 </body>
