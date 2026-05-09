@@ -819,8 +819,8 @@
     <div class="ai-scan-header">
       <div class="ai-badge" style="background:linear-gradient(135deg,#4285f4,#34a853)">🔍</div>
       <div style="flex:1;min-width:0">
-        <h3>AI Asset Scanner <span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:6px">powered by NVIDIA Nemotron</span></h3>
-        <div class="ai-sub" id="aiOnlineStatus">Scan a device box, label or screen — Nemotron OCR extracts details automatically</div>
+        <h3>AI Asset Scanner <span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:6px">powered by NVIDIA Llama Vision</span></h3>
+        <div class="ai-sub" id="aiOnlineStatus">Scan a device box, label or screen — Llama Vision extracts details automatically</div>
       </div>
       <button class="modal-close" onclick="closeAIScan()">✕</button>
     </div>
@@ -832,7 +832,7 @@
       <div id="aiKeySetup" style="display:none;padding:16px 20px;background:rgba(118,185,0,.06);border-bottom:1px solid rgba(118,185,0,.2)">
         <div style="font-size:12px;font-weight:600;color:#76b900;margin-bottom:8px">🔑 NVIDIA API Key Required</div>
         <div style="font-size:11px;color:var(--text3);margin-bottom:10px">
-          Enter your NVIDIA API key for Nemotron OCR access
+          Enter your NVIDIA API key for Llama Vision access
         </div>
         <div style="display:flex;gap:8px">
           <input type="password" id="nvidiaKeyInput" placeholder="nvapi-..." autocomplete="off"
@@ -3609,7 +3609,7 @@ window.addEventListener('offline', () => { isOnline = false; checkOnlineStatus()
 
 // ── Gemini API key management ─────────────────────────────────────────────
 const NVIDIA_KEY_STORE = 'itam_nvidia_key';
-const NVIDIA_MODEL     = 'nemotron-ocr-v1';
+const NVIDIA_MODEL     = 'meta/llama-3.2-11b-vision-instruct';
 const NVIDIA_ENDPOINT  = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
 function getNvidiaKey() { return localStorage.getItem(NVIDIA_KEY_STORE) || ''; }
